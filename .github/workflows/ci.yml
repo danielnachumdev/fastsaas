@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   python:
-    name: Python (api-kit)
+    name: Python (fastsaas)
     uses: danielnachumdev/actions/.github/workflows/python.yml@latest
     with:
       working-directory: python
@@ -30,7 +30,7 @@ jobs:
         python/**
 
   node:
-    name: Node (spakit)
+    name: Node (fastsaas)
     uses: danielnachumdev/actions/.github/workflows/node.yml@latest
     with:
       working-directory: js
@@ -39,7 +39,7 @@ jobs:
         js/**
 
   js-build:
-    name: spakit build
+    name: fastsaas build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

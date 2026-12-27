@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "api-kit"
+name = "fastsaas"
 dynamic = ["version"]
 description = "FastAPI/ASGI primitives shared across danielnachumdev apps (build-id middleware, UTC datetime columns)."
 readme = "README.md"
@@ -31,10 +31,10 @@ dev = [
 ]
 
 [tool.hatch.version]
-path = "src/api_kit/__init__.py"
+path = "src/fastsaas/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/api_kit"]
+packages = ["src/fastsaas"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

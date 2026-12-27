@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Implementation guide for coding agents changing **platform-kit**. Human pitch:
+Implementation guide for coding agents changing **fastsaas**. Human pitch:
 [`README.md`](README.md).
 
 ---
@@ -10,11 +10,11 @@ Implementation guide for coding agents changing **platform-kit**. Human pitch:
 | Question | Answer |
 | -------- | ------ |
 | What is this? | The shared-primitives source of truth for danielnachumdev apps, published to registries instead of copy-pasted |
-| Packages | `python/` → PyPI **api-kit**; `js/` → npm **spakit** (`spa-kit` is taken on npm) |
+| Packages | `python/` → PyPI **fastsaas**; `js/` → npm **fastsaas** (one name on both registries; import `fastsaas` / `fastsaas`) |
 | Version train | ONE repo semver (`vX.Y.Z`) publishes BOTH registries at the same version — never split versions |
 | Semver | PR labels `bumpPatch` / `bumpMinor` / `bumpMajor` / `noBump` via `danielnachumdev/actions` semver-cd; `noBump` skips publishing |
 | CD | [`.github/workflows/cd.yml`](.github/workflows/cd.yml): CI green on main → semver release → `publish-pypi` + `publish-npm` (OIDC trusted publishing, no tokens) |
-| Wheel contract | `scripts/release/build_release_wheel.sh <tag> <out>` stamps `api_kit.__version__` and prints `wheel=<path>` — a no-op echo breaks every bumpPatch release |
+| Wheel contract | `scripts/release/build_release_wheel.sh <tag> <out>` stamps `fastsaas.__version__` and prints `wheel=<path>` — a no-op echo breaks every bumpPatch release |
 | Consumers | raft / tummytime / waymark (and future apps) depend on the published packages; their AGENTS.md point here |
 | Registry setup | One-time trusted-publisher config on PyPI and npm (see README **Publishing setup**); the `pypi` GitHub environment must exist |
 | License | MIT — this is the floor layer under app repos; keep it permissive |

@@ -25,7 +25,7 @@ export function buildIdPlugin(options: BuildIdPluginOptions): Plugin {
   const buildJsonName = options.buildJsonName ?? "build.json";
 
   return {
-    name: "spakit:build-id",
+    name: "fastsaas:build-id",
     config(_config, { command }) {
       if (command !== "build") return;
       return { define: { [options.globalName]: JSON.stringify(buildId) } };

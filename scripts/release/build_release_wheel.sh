@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stamp api_kit.__version__ from the release tag and build the wheel.
+# Stamp fastsaas.__version__ from the release tag and build the wheel.
 # semver-cd contract: prints `wheel=<path>` on stdout (a no-op echo breaks
 # every bumpPatch release).
 set -euo pipefail
@@ -14,7 +14,7 @@ if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 cd "$(dirname "$0")/../../python"
-sed -i "s/^__version__ = .*/__version__ = \"${VERSION}\"/" src/api_kit/__init__.py
+sed -i "s/^__version__ = .*/__version__ = \"${VERSION}\"/" src/fastsaas/__init__.py
 
 mkdir -p "${OUT}"
 if command -v uv >/dev/null 2>&1; then

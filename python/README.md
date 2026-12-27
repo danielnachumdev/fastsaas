@@ -1,15 +1,15 @@
-# api-kit
+# fastsaas (PyPI)
 
 Shared FastAPI/ASGI primitives for danielnachumdev apps. Extracted from raft /
 tummytime / waymark so each app consumes the fix-forward version instead of a
 renamed copy.
 
 ```bash
-uv add api-kit
+uv add fastsaas
 ```
 
 ```python
-from api_kit import BuildIdMiddleware, EnvBuildId, FileBuildId, UTCDateTime
+from fastsaas import BuildIdMiddleware, EnvBuildId, FileBuildId, UTCDateTime
 
 app.add_middleware(
     BuildIdMiddleware,
@@ -18,5 +18,5 @@ app.add_middleware(
 )
 ```
 
-Pair with the npm package `spakit` on the SPA side (stale-bundle refresh).
-Repo: <https://github.com/danielnachumdev/platform-kit>
+Pair with the npm package of the same name, `fastsaas` (Vite build-id plugin +
+stale-bundle refresh). Repo: <https://github.com/danielnachumdev/fastsaas>

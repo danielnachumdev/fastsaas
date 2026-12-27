@@ -84,7 +84,7 @@ class BuildIdMiddleware:
     """Echo the served SPA build id so a tab on an older bundle reloads.
 
     Sends ``<header>`` on every HTTP response when any source resolves an id;
-    the first source with a value wins. Pair with ``spakit``'s
+    the first source with a value wins. Pair with ``fastsaas``'s
     ``createBuildRefresh`` on the SPA side.
     """
 

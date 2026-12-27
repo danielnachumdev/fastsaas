@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from api_kit.build_id import EnvBuildId, FileBuildId
+from fastsaas.build_id import EnvBuildId, FileBuildId
 
 
 class TestFileBuildId:

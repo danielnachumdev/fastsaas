@@ -8,7 +8,7 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from api_kit.build_id import BuildIdMiddleware, EnvBuildId, FileBuildId
+from fastsaas.build_id import BuildIdMiddleware, EnvBuildId, FileBuildId
 
 
 def _client(middleware_kwargs: dict) -> TestClient:

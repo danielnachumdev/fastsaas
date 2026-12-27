@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta, timezone
 
-from api_kit.utc_datetime import UTCDateTime
+from fastsaas.utc_datetime import UTCDateTime
 
 
 class TestUTCDateTime:

@@ -3,7 +3,7 @@
  *
  * Vite bakes one id into the bundle (``buildIdPlugin``) and into
  * ``build.json``; the API echoes the served id as ``X-<App>-Build`` on every
- * response (``api_kit.BuildIdMiddleware``). A mismatch means this tab runs an
+ * response (``fastsaas.BuildIdMiddleware``). A mismatch means this tab runs an
  * old bundle (cached shell / stale service worker): drop workers and caches,
  * then reload. At most one reload per served id per tab, so a broken deploy
  * cannot loop; after that the user only gets a notice.

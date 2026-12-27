@@ -1,4 +1,4 @@
-"""api-kit — shared FastAPI/ASGI primitives for danielnachumdev apps.
+"""fastsaas — shared FastAPI/ASGI primitives for danielnachumdev apps.
 
 Extracted from raft / tummytime / waymark so each app stops re-implementing
 the same middleware and column types with renamed constants.

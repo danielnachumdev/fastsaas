@@ -56,7 +56,7 @@ jobs:
           echo "sha=${REF}" >> "$GITHUB_OUTPUT"
 
   # One version train: a single semver-cd bump releases BOTH registries at the
-  # same vX.Y.Z. The build-command stamps api_kit.__version__ and must print
+  # same vX.Y.Z. The build-command stamps fastsaas.__version__ and must print
   # `wheel=<path>` — a no-op echo breaks every bumpPatch release.
   semver:
     name: Semver
@@ -72,12 +72,12 @@ jobs:
         bash scripts/release/build_release_wheel.sh "${TAG}" dist
 
   publish-pypi:
-    name: Publish api-kit to PyPI
+    name: Publish fastsaas to PyPI
     needs: [changes, semver]
     if: needs.semver.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Trusted publishing: configure danielnachumdev/platform-kit + this job as
+    # Trusted publishing: configure danielnachumdev/fastsaas + this job as
     # a trusted publisher on the PyPI project once (no API token).
     environment: pypi
     permissions:
@@ -104,12 +104,12 @@ jobs:
           packages-dir: python/dist/
 
   publish-npm:
-    name: Publish spakit to npm
+    name: Publish fastsaas to npm
     needs: [changes, semver]
     if: needs.semver.outputs.version != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Trusted publishing: configure danielnachumdev/platform-kit + this job as
+    # Trusted publishing: configure danielnachumdev/fastsaas + this job as
     # a trusted publisher on the npm package once (no NPM_TOKEN).
     permissions:
       contents: read
