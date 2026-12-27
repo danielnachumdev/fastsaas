@@ -1,0 +1,135 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Semver: resolve bump only; do not create a Release or publish"
+        type: boolean
+        default: true
+      sha:
+        description: "Commit SHA (empty = current GITHUB_SHA)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: cd-${{ github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    name: Resolve ref
+    if: >
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.ref.outputs.sha }}
+    steps:
+      - name: Resolve deploy ref
+        id: ref
+        env:
+          WR_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_SHA: ${{ github.event.inputs.sha }}
+          FALLBACK_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            REF="${WR_SHA}"
+          elif [ -n "${INPUT_SHA:-}" ]; then
+            REF="${INPUT_SHA}"
+          else
+            REF="${FALLBACK_SHA}"
+          fi
+          echo "sha=${REF}" >> "$GITHUB_OUTPUT"
+
+  # One version train: a single semver-cd bump releases BOTH registries at the
+  # same vX.Y.Z. The build-command stamps api_kit.__version__ and must print
+  # `wheel=<path>` — a no-op echo breaks every bumpPatch release.
+  semver:
+    name: Semver
+    needs: changes
+    uses: danielnachumdev/actions/.github/workflows/semver-cd.yml@latest
+    with:
+      standards-ref: latest
+      dry-run: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' }}
+      sha: ${{ needs.changes.outputs.sha }}
+      python-version: "3.12"
+      build-command: >-
+        export PATH="${HOME}/.local/bin:${PATH}";
+        bash scripts/release/build_release_wheel.sh "${TAG}" dist
+
+  publish-pypi:
+    name: Publish api-kit to PyPI
+    needs: [changes, semver]
+    if: needs.semver.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Trusted publishing: configure danielnachumdev/platform-kit + this job as
+    # a trusted publisher on the PyPI project once (no API token).
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel (stamped with release version)
+        env:
+          RELEASE_VERSION: ${{ needs.semver.outputs.version }}
+        run: |
+          set -euo pipefail
+          bash scripts/release/build_release_wheel.sh "v${RELEASE_VERSION}" dist
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
+
+  publish-npm:
+    name: Publish spakit to npm
+    needs: [changes, semver]
+    if: needs.semver.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Trusted publishing: configure danielnachumdev/platform-kit + this job as
+    # a trusted publisher on the npm package once (no NPM_TOKEN).
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Version and publish
+        env:
+          RELEASE_VERSION: ${{ needs.semver.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd js
+          npm ci
+          npm version "${RELEASE_VERSION}" --no-git-tag-version --allow-same-version
+          npm publish --provenance --access public

@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    # Label changes re-check Semver in semver-label.yml; do not cancel test lanes.
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  python:
+    name: Python (api-kit)
+    uses: danielnachumdev/actions/.github/workflows/python.yml@latest
+    with:
+      working-directory: python
+      python-versions: '["3.11","3.12","3.13"]'
+      sync-args: "--extra dev"
+      pytest-command: "sh -c 'ruff check src tests && pytest tests/unit'"
+      paths: |
+        python/**
+
+  node:
+    name: Node (spakit)
+    uses: danielnachumdev/actions/.github/workflows/node.yml@latest
+    with:
+      working-directory: js
+      node-versions: '["22","24"]'
+      paths: |
+        js/**
+
+  js-build:
+    name: spakit build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Path filter
+        id: filter
+        uses: danielnachumdev/actions/.github/actions/path-filter@latest
+        with:
+          paths: |
+            js/**
+
+      - uses: actions/setup-node@v7
+        if: steps.filter.outputs.should-run == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+
+      - name: Typecheck + emit dist
+        if: steps.filter.outputs.should-run == 'true'
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
+  github-yaml:
+    name: GitHub YAML
+    uses: danielnachumdev/actions/.github/workflows/github-yaml.yml@latest
+    with:
+      paths: |
+        .github/**
+
+  # Semver stays a sibling check (label gate), not part of the CI aggregate.
+  semver:
+    name: Semver
+    if: github.event_name == 'pull_request'
+    uses: danielnachumdev/actions/.github/workflows/semver-ci.yml@latest
+    with:
+      standards-ref: latest
+
+  ci:
+    name: CI
+    needs: [python, node, js-build, github-yaml]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require sibling lanes
+        run: |
+          set -euo pipefail
+          test "${{ needs.python.result }}" = "success"
+          test "${{ needs.node.result }}" = "success"
+          test "${{ needs.js-build.result }}" = "success"
+          test "${{ needs.github-yaml.result }}" = "success"
+
+  dependabot-auto-merge:
+    name: Merge Dependabot PR
+    needs: [ci, semver]
+    if: >-
+      always() &&
+      needs.ci.result == 'success' &&
+      needs.semver.result == 'success' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: danielnachumdev/actions/.github/workflows/dependabot-auto-merge.yml@latest
